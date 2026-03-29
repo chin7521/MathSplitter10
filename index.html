@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小一數學拆數練習</title>
+    <title>小一數學練習 - 20內加減法</title>
     <style>
         :root {
             --primary-color: #4a90e2;
@@ -12,7 +12,7 @@
         }
         body {
             font-family: "Microsoft JhengHei", sans-serif;
-            background-color: #f7fafc;
+            background-color: #f0f7ff;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -22,133 +22,129 @@
             background: white;
             padding: 40px;
             border-radius: 24px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             width: 100%;
             max-width: 600px;
             text-align: center;
         }
         .settings {
-            background: #edf2f7;
-            padding: 15px;
-            border-radius: 12px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
             margin-bottom: 30px;
-            font-size: 14px;
-            text-align: left;
+            border: 1px solid #e2e8f0;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 20px;
+            text-align: left;
         }
-        /* 算式核心佈局 */
+        .settings strong { color: #2d3748; display: block; margin-bottom: 5px; }
+        
+        /* 算式區域 */
         .equation-container {
             display: flex;
             justify-content: center;
             align-items: flex-start;
             gap: 15px;
-            font-size: 40px;
+            font-size: 48px;
             font-weight: bold;
-            min-height: 200px;
-            margin-top: 20px;
+            min-height: 180px;
+            margin: 20px 0;
         }
         .num-group {
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-width: 80px;
+            min-width: 90px;
         }
-        .symbol { margin-top: 5px; }
+        .symbol { margin-top: 10px; color: #718096; }
         
-        /* 拆數視覺樣式 */
+        /* 分合圖樣式 */
         .split-box {
             margin-top: 10px;
-            font-size: 24px;
-            color: #718096;
-            visibility: hidden; /* 預設隱藏 */
+            visibility: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
         .split-lines {
-            width: 60px;
-            height: 30px;
-            border-left: 2px solid var(--line-color);
-            border-right: 2px solid var(--line-color);
-            border-top: 2px solid var(--line-color);
-            transform: perspective(10px) rotateX(10deg);
+            width: 50px;
+            height: 25px;
+            border-left: 3px solid var(--line-color);
+            border-right: 3px solid var(--line-color);
+            border-top: 3px solid var(--line-color);
             margin-bottom: 5px;
-            position: relative;
         }
         .split-values {
             display: flex;
             justify-content: space-between;
-            width: 90px;
+            width: 100px;
+            font-size: 28px;
             color: var(--accent-color);
         }
         
-        /* 最終解釋文字 */
         .calc-steps {
-            margin-top: 20px;
+            margin: 20px 0;
             padding: 15px;
-            background: #fff5f5;
-            border-radius: 10px;
+            background: #fffaf0;
+            border-left: 5px solid #f6ad55;
+            border-radius: 8px;
             font-size: 18px;
-            color: #2d3748;
+            text-align: left;
             display: none;
         }
 
+        .ans-highlight { color: #e53e3e; }
+
         button {
-            padding: 12px 30px;
-            font-size: 18px;
+            padding: 15px 35px;
+            font-size: 20px;
             border-radius: 50px;
             border: none;
             cursor: pointer;
             margin: 10px;
-            transition: all 0.2s;
+            font-weight: bold;
         }
         .btn-ans { background: #48bb78; color: white; }
         .btn-next { background: var(--primary-color); color: white; }
-        .btn-ans:hover { background: #38a169; transform: translateY(-2px); }
-        .ans-highlight { color: #e53e3e; font-size: 48px; }
+        button:active { transform: scale(0.95); }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h2>🍎 20內加減法拆數練習</h2>
+        <h2>🔢 小一數學拆數練習器</h2>
 
-        <div class="settings">
+        <div class="settings" onchange="handleSettingChange()">
             <div>
-                <strong>加法設定：</strong><br>
-                <input type="radio" name="addMode" value="addend" id="a1" checked> <label for="a1">拆加數</label><br>
-                <input type="radio" name="addMode" value="augend" id="a2"> <label for="a2">拆被加數</label>
+                <strong>➕ 加法設定</strong>
+                <label><input type="radio" name="addMode" value="addend" checked> 拆加數(後)</label><br>
+                <label><input type="radio" name="addMode" value="augend"> 拆被加數(前)</label>
             </div>
             <div>
-                <strong>減法設定：</strong><br>
-                <input type="radio" name="subMode" value="minuend" id="s1" checked> <label for="s1">借十法(拆前)</label><br>
-                <input type="radio" name="subMode" value="subtrahend" id="s2"> <label for="s2">平十法(拆後)</label>
+                <strong>➖ 減法設定</strong>
+                <label><input type="radio" name="subMode" value="minuend" checked> 借十法(拆前)</label><br>
+                <label><input type="radio" name="subMode" value="subtrahend"> 平十法(拆後)</label>
             </div>
         </div>
 
         <div class="equation-container">
             <div class="num-group">
-                <div id="numA">8</div>
+                <div id="numA">--</div>
                 <div id="splitA" class="split-box">
                     <div class="split-lines"></div>
                     <div class="split-values"><span id="vA1"></span><span id="vA2"></span></div>
                 </div>
             </div>
-            
             <div class="symbol" id="op">+</div>
-
             <div class="num-group">
-                <div id="numB">4</div>
+                <div id="numB">--</div>
                 <div id="splitB" class="split-box">
                     <div class="split-lines"></div>
                     <div class="split-values"><span id="vB1"></span><span id="vB2"></span></div>
                 </div>
             </div>
-
             <div class="symbol">=</div>
-
             <div class="num-group">
                 <div id="numAns">?</div>
             </div>
@@ -156,97 +152,98 @@
 
         <div id="calcSteps" class="calc-steps"></div>
 
-        <div>
-            <button class="btn-ans" onclick="showLogic()">看答案與拆解</button>
+        <div class="controls">
+            <button class="btn-ans" onclick="showLogic()">看答案與解釋</button>
             <button class="btn-next" onclick="newQuestion()">下一題</button>
         </div>
     </div>
 
     <script>
         let q = { a: 0, b: 0, op: '', ans: 0 };
+        let isAnswerShown = false; // 追蹤目前是否顯示答案
 
         function newQuestion() {
+            isAnswerShown = false; // 重設狀態
             const isAdd = Math.random() > 0.5;
             if (isAdd) {
                 q.op = '+';
-                q.a = Math.floor(Math.random() * 10) + 2; // 2-11
-                q.b = Math.floor(Math.random() * 9) + 2;  // 2-10
+                q.a = Math.floor(Math.random() * 9) + 2; 
+                q.b = Math.floor(Math.random() * 9) + 2;
                 q.ans = q.a + q.b;
-                if (q.ans > 20) return newQuestion();
+                if (q.ans > 20 || q.ans <= 10) return newQuestion(); // 這裡強制出需要解釋的題目方便測試
             } else {
                 q.op = '-';
-                q.a = Math.floor(Math.random() * 10) + 10; // 10-19
-                q.b = Math.floor(Math.random() * 8) + 2;   // 2-9
+                q.a = Math.floor(Math.random() * 11) + 10; // 10-20
+                q.b = Math.floor(Math.random() * 8) + 2;
                 q.ans = q.a - q.b;
-                if (q.ans < 1) return newQuestion();
+                // 強制出需要借位/退位的題目
+                if (q.ans < 1 || (q.a % 10 >= q.b)) return newQuestion();
             }
 
-            // 重置 UI
             document.getElementById('numA').innerText = q.a;
             document.getElementById('numB').innerText = q.b;
             document.getElementById('op').innerText = q.op;
             document.getElementById('numAns').innerText = '?';
-            document.getElementById('numAns').className = '';
-            document.getElementById('splitA').style.visibility = 'hidden';
-            document.getElementById('splitB').style.visibility = 'hidden';
+            document.getElementById('numAns').classList.remove('ans-highlight');
+            hideSplits();
             document.getElementById('calcSteps').style.display = 'none';
         }
 
+        // 當使用者切換 Radio Button 時觸發
+        function handleSettingChange() {
+            if (isAnswerShown) {
+                showLogic(); // 如果答案已經在螢幕上，直接更新解釋
+            }
+        }
+
+        function hideSplits() {
+            document.getElementById('splitA').style.visibility = 'hidden';
+            document.getElementById('splitB').style.visibility = 'hidden';
+        }
+
         function showLogic() {
+            isAnswerShown = true;
             const addMode = document.querySelector('input[name="addMode"]:checked').value;
             const subMode = document.querySelector('input[name="subMode"]:checked').value;
             const stepBox = document.getElementById('calcSteps');
             
             document.getElementById('numAns').innerText = q.ans;
             document.getElementById('numAns').classList.add('ans-highlight');
-
-            // 判斷是否需要解釋：任一數 > 10 或 跨十
-            const needsExplain = (q.a > 10 || q.b > 10 || (q.op === '+' && q.ans > 10) || (q.op === '-' && (q.a % 10) < q.b));
-
-            if (!needsExplain) {
-                stepBox.innerHTML = "這是簡單的加減法，直接計算就可以囉！";
-                stepBox.style.display = 'block';
-                return;
-            }
+            hideSplits();
 
             let html = "";
 
             if (q.op === '+') {
                 if (addMode === 'addend') {
-                    // 拆加數
-                    let split1 = 10 - q.a;
-                    let split2 = q.b - split1;
-                    showSplit('B', split1, split2);
-                    html = `${q.a} 先加 ${split1} 變成 10，再加剩下的 ${split2}，等於 ${q.ans}`;
+                    let s1 = 10 - q.a;
+                    let s2 = q.b - s1;
+                    showSplitVisual('B', s1, s2);
+                    html = `<strong>湊十法(拆加數)：</strong><br>把後面的 ${q.b} 拆成 ${s1} 和 ${s2}。<br>${q.a} 加上 ${s1} 剛好是 10，10 再加 ${s2} 就是 ${q.ans}。`;
                 } else {
-                    // 拆被加數
-                    let split2 = 10 - q.b;
-                    let split1 = q.a - split2;
-                    showSplit('A', split1, split2);
-                    html = `${q.b} 先加 ${split2} 變成 10，再加上 ${split1}，等於 ${q.ans}`;
+                    let s2 = 10 - q.b;
+                    let s1 = q.a - s2;
+                    showSplitVisual('A', s1, s2);
+                    html = `<strong>湊十法(拆被加數)：</strong><br>把前面的 ${q.a} 拆成 ${s1} 和 ${s2}。<br>${s2} 加上 ${q.b} 剛好是 10，10 再加 ${s1} 就是 ${q.ans}。`;
                 }
             } else {
-                // 減法
                 if (subMode === 'minuend') {
-                    // 借十法 (拆被減數)
-                    let split2 = 10;
-                    let split1 = q.a - 10;
-                    showSplit('A', split1, split2);
-                    html = `把 ${q.a} 拆成 ${split1} 和 10。<br>10 減 ${q.b} 等於 ${10-q.b}，加上原本的 ${split1} 等於 ${q.ans}`;
+                    let s1 = q.a - 10;
+                    let s2 = 10;
+                    showSplitVisual('A', s1, s2);
+                    html = `<strong>借十法：</strong><br>把 ${q.a} 拆成 ${s1} 和 10。<br>先用 10 減去 ${q.b} 等於 ${10-q.b}。<br>再把 ${s1} 加上 ${10-q.b}，答案就是 ${q.ans}。`;
                 } else {
-                    // 平十法 (拆減數)
-                    let split1 = q.a - 10;
-                    let split2 = q.b - split1;
-                    showSplit('B', split1, split2);
-                    html = `${q.a} 先減掉 ${split1} 變成 10。<br>10 再減剩下的 ${split2} 等於 ${q.ans}`;
+                    let s1 = q.a - 10;
+                    let s2 = q.b - s1;
+                    showSplitVisual('B', s1, s2);
+                    html = `<strong>平十法：</strong><br>把 ${q.b} 拆成 ${s1} 和 ${s2}。<br>${q.a} 減去 ${s1} 變成 10。<br>10 再減去剩下的 ${s2}，答案就是 ${q.ans}。`;
                 }
             }
 
-            stepBox.innerHTML = `<strong>解析：</strong><br>${html}`;
+            stepBox.innerHTML = html;
             stepBox.style.display = 'block';
         }
 
-        function showSplit(target, v1, v2) {
+        function showSplitVisual(target, v1, v2) {
             const box = document.getElementById('split' + target);
             document.getElementById('v' + target + '1').innerText = v1;
             document.getElementById('v' + target + '2').innerText = v2;
